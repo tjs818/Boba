@@ -4,6 +4,7 @@ test('reviews and saves a customised order on a phone', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Counter' })).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Find your cup.' }),
   ).toBeVisible();
