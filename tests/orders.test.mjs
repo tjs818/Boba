@@ -212,3 +212,50 @@ test('authorizes counter writes and preserves the original order across retries 
     await db.end();
   }
 });
+
+test('limits failed sign-ins independently for each counter role', async () => {
+  const staff = credential('staff');
+  const owner = credential('owner');
+  const db = connectDatabase(process.env.DATABASE_URL);
+  const server = await new Promise((resolve) => {
+    const listener = createApp(db).listen(0, '127.0.0.1', () =>
+      resolve(listener),
+    );
+  });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  process.env.BOBA_ORIGIN = origin;
+  const signIn = async (body) => {
+    const response = await fetch(origin + '/api/session', {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        'Content-Type': 'application/json',
+        'X-Real-IP': '192.0.2.10',
+      },
+      body: JSON.stringify(body),
+    });
+    await response.arrayBuffer();
+    return response.status;
+  };
+  const invalidStaff = { ...staff, password: randomBytes(32).toString('hex') };
+  const invalidOwner = { ...owner, password: invalidStaff.password };
+  try {
+    assert.equal(await signIn(invalidStaff), 401);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      assert.equal(await signIn(staff), 200);
+    }
+    const failures = await Promise.all(
+      Array.from({ length: 5 }, () => signIn(invalidStaff)),
+    );
+    assert.deepEqual(failures.sort(), [401, 401, 401, 401, 429]);
+    assert.equal(await signIn(staff), 429);
+    assert.equal(await signIn(owner), 200);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      assert.equal(await signIn(invalidOwner), 401);
+    }
+    assert.equal(await signIn(owner), 429);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await db.end();
+  }
+});
