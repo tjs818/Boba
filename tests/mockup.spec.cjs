@@ -1,0 +1,40 @@
+const { test, expect } = require('@playwright/test');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+
+test.use({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+
+test('submit, preserve and collect an itemised order', async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve('index.html')).href);
+  await expect(page.locator('article')).toHaveCount(5);
+  await page.screenshot({ path: 'screenshots/menu.png', fullPage: true });
+  await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Classic Milk Tea', exact: true }) }).getByRole('button', { name: 'Customise' }).click();
+  await page.getByLabel('Large · RM11.90').check();
+  await page.getByLabel('Less sugar', { exact: true }).check();
+  await page.getByLabel('Less ice', { exact: true }).check();
+  await page.getByLabel('Brown sugar pearls · RM1.50').check();
+  await page.getByLabel('Coffee jelly · RM1.50').check();
+  await page.getByRole('button', { name: /Add cup/ }).click();
+  await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Brown Sugar Milk Tea', exact: true }) }).getByRole('button', { name: 'Customise' }).click();
+  await page.getByRole('button', { name: /Add cup/ }).click();
+  await page.getByRole('link', { name: 'Cart (2)' }).click();
+  await expect(page.getByText('RM24.80', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit order' }).click();
+  await expect(page.getByRole('heading', { name: 'Order submitted' })).toBeVisible();
+  await expect(page.getByText('RM24.80', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'screenshots/confirmation.png', fullPage: true });
+  await page.getByRole('link', { name: 'Counter' }).click();
+  await page.getByRole('button', { name: 'Enter as owner' }).click();
+  await page.getByRole('button', { name: 'Manage menu' }).click();
+  const classic = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Classic Milk Tea', exact: true }) });
+  await classic.getByLabel('Large price (RM)').fill('14.50');
+  await classic.getByRole('button', { name: 'Save drink' }).click();
+  await page.getByRole('button', { name: 'Active orders' }).click();
+  await page.getByRole('button', { name: 'Open order #101' }).click();
+  await expect(page.getByText('RM24.80', { exact: true })).toBeVisible();
+  await page.getByLabel('Payment received').check();
+  await expect(page.getByRole('button', { name: 'Mark collected' })).toBeDisabled();
+  await page.getByLabel('Drinks handed over').check();
+  await page.getByRole('button', { name: 'Mark collected' }).click();
+  await expect(page.getByText('No active orders.')).toBeVisible();
+});
