@@ -12,10 +12,12 @@
     "format:check": "prettier --check src tests",
     "lint": "eslint src tests",
     "test": "vitest run tests/health.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "migrate": "node scripts/migrate.ts"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "postgres": "4.2.0"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",

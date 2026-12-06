@@ -1,6 +1,15 @@
 import { createApp } from './app.ts';
+import { connectDatabase } from './db.ts';
 
 const port = Number(process.env.PORT ?? '3000');
-createApp().listen(port, '0.0.0.0', () => {
+const databaseUrl = process.env.DATABASE_URL;
+if (process.env.RAILWAY_ENVIRONMENT && !databaseUrl) {
+  throw new Error('DATABASE_URL is required in Railway.');
+}
+const database = databaseUrl ? connectDatabase(databaseUrl) : undefined;
+const server = createApp(database).listen(port, '0.0.0.0', () => {
   console.log('Boba listening on port %d', port);
+});
+process.once('SIGTERM', () => {
+  server.close(() => void database?.end({ timeout: 5 }));
 });
