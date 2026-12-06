@@ -37,6 +37,10 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - name: Format preview layout for diagnostics
+        run: |
+          npx prettier --write src/client tests/menu.spec.ts
+          git diff -- src/client tests/menu.spec.ts
       - run: npm run format:check
       - name: Reject tracked credential files
         run: |

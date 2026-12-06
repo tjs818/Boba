@@ -5,20 +5,20 @@ test('reviews and saves a customised order on a phone', async ({
 }, testInfo) => {
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Bubble tea menu' }),
+    page.getByRole('heading', { name: 'Find your cup.' }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add cup' })).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Customise' })).toHaveCount(5);
+  await expect(page.getByRole('region', { name: 'Drinks' })).toBeVisible();
+  await expect(page.locator('.drink-art .cup')).toHaveCount(5);
   await page.screenshot({ path: testInfo.outputPath('menu-375px.png') });
   await page
     .getByRole('article')
     .filter({ hasText: 'Classic Milk Tea' })
     .getByRole('button')
     .click();
-  await page.getByLabel('Size').selectOption('Large');
-  await page
-    .getByRole('combobox', { name: /^Sugar/ })
-    .selectOption('Less sugar');
-  await page.getByLabel('Ice').selectOption('Less ice');
+  await page.getByRole('radio', { name: /^Large/ }).check();
+  await page.getByRole('radio', { name: 'Less sugar' }).check();
+  await page.getByRole('radio', { name: 'Less ice' }).check();
   await page.getByLabel('Brown sugar pearls', { exact: false }).check();
   await page.getByLabel('Coffee jelly', { exact: false }).check();
   await page.getByRole('button', { name: 'Add to order' }).click();
@@ -32,7 +32,7 @@ test('reviews and saves a customised order on a phone', async ({
   await expect(page.getByText('RM24.80')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('review-375px.png') });
   await page.getByRole('button', { name: 'Submit order' }).click();
-  const confirmation = page.getByRole('heading', { name: /^Order \d+$/ });
+  const confirmation = page.getByText(/^#\d+$/);
   await expect(confirmation).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('confirmation-375px.png'),

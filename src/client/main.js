@@ -1,4 +1,5 @@
 const main = document.querySelector('main');
+const cartLink = document.querySelector('#cart-link');
 const status = document.querySelector('#status');
 const receiptKey = 'boba-receipt';
 const pendingKey = 'boba-pending';
@@ -74,6 +75,7 @@ const options = {
 };
 
 function heading(title) {
+  main.className = 'narrow';
   main.replaceChildren(el('h1', title));
 }
 
@@ -90,36 +92,58 @@ function select(values, value) {
   return input;
 }
 
+const drinkDescriptions = {
+  classic: 'Silky black tea and milk.',
+  'brown-sugar': 'Caramel notes and creamy milk tea.',
+  oolong: 'Toasty oolong with a mellow finish.',
+  chocolate: 'Rich cocoa and creamy milk.',
+  matcha: 'Earthy matcha and smooth milk.',
+};
+
+function drinkArt(drink) {
+  if (drink.photo) {
+    return el('img', undefined, { src: drink.photo, alt: '', loading: 'lazy', class: 'photo' });
+  }
+  const illustration = el('div', undefined, {
+    class: 'drink-art tea-' + drink.id,
+    'aria-hidden': 'true',
+  });
+  illustration.append(el('span', undefined, { class: 'cup' }));
+  return illustration;
+}
+
+function updateCartLink() {
+  cartLink.hidden = location.pathname === '/counter';
+  cartLink.textContent = 'Cart (' + cups.length + ')';
+}
+
 function showMenu() {
-  heading('Bubble tea menu');
-  const list = el('div', undefined, { class: 'menu' });
+  main.className = '';
+  updateCartLink();
+  const hero = el('section', undefined, { class: 'hero' });
+  hero.append(
+    el('p', 'Bubble tea · Counter pickup', { class: 'eyebrow' }),
+    el('h1', 'Find your cup.'),
+    el('p', 'Pick a drink, make it yours, then pay when you collect.', { class: 'meta' }),
+  );
+  const list = el('section', undefined, { class: 'grid', 'aria-label': 'Drinks' });
   for (const drink of menu.drinks) {
-    const card = el('article', undefined, { class: 'card drink' });
-    if (drink.photo) {
-      card.append(
-        el('img', undefined, { src: drink.photo, alt: '', loading: 'lazy' }),
-      );
-    } else {
-      card.append(
-        el('div', '🧋', { class: 'placeholder', 'aria-hidden': 'true' }),
-      );
-    }
-    const title = el('div');
-    title.append(
-      el('h2', drink.name),
-      el(
-        'p',
-        'Regular ' + money(drink.regular) + ' · Large ' + money(drink.large),
-      ),
-    );
-    const add = action(drink.available ? 'Add cup' : 'Sold out', () =>
-      editCup(drink),
-    );
+    const card = el('article', undefined, { class: 'card' });
+    const content = el('div', undefined, { class: 'card-body' });
+    const actions = el('div', undefined, { class: 'actions' });
+    const add = action(drink.available ? 'Customise' : 'Sold out', () => editCup(drink), 'primary');
     add.disabled = !drink.available || cups.length >= 30;
-    card.append(title, add);
+    actions.append(add);
+    content.append(
+      el('h2', drink.name),
+      el('p', drinkDescriptions[drink.id], { class: 'meta' }),
+      el('p', 'Regular ' + money(drink.regular) + ' · Large ' + money(drink.large)),
+      actions,
+    );
+    card.append(drinkArt(drink), content);
     list.append(card);
   }
-  main.append(list);
+  main.replaceChildren(hero, list);
   if (!cups.length) return;
   const cart = el('section');
   cart.append(el('h2', 'Your cups'));
@@ -142,7 +166,9 @@ function showMenu() {
     );
     cart.append(row);
   }
-  main.append(cart, action('Review order', getReview, 'primary sticky'));
+  const dock = el('div', undefined, { class: 'dock' });
+  dock.append(action('Review order', getReview, 'primary'));
+  main.append(cart, dock);
 }
 
 function editCup(drink, index) {
@@ -154,42 +180,52 @@ function editCup(drink, index) {
     toppingIds: [],
   };
   heading(drink.name);
-  const panel = el('div', undefined, { class: 'card stack' });
+  main.prepend(action('Back to menu', showMenu, 'secondary'));
+  main.append(el('p', drinkDescriptions[drink.id], { class: 'meta' }), drinkArt(drink));
+  const panel = el('div');
   const fields = {};
   for (const [name, values] of Object.entries(options)) {
     const key = name.toLowerCase();
-    fields[key] = select(values, cup[key]);
-    panel.append(label(name, fields[key]));
+    const group = el('fieldset');
+    group.append(el('legend', name === 'Sugar' ? 'Sugar in the drink base' : name));
+    fields[key] = values.map((value) => {
+      const radio = el('input', undefined, { type: 'radio', name: key, value });
+      radio.checked = value === cup[key];
+      const caption = name === 'Size' ? value + ' · ' + money(drink[value.toLowerCase()]) : value;
+      const choice = label(caption, radio);
+      choice.className = 'option';
+      group.append(choice);
+      return radio;
+    });
+    panel.append(group);
   }
   const toppings = el('fieldset');
-  toppings.append(el('legend', 'Toppings'));
+  toppings.append(el('legend', 'Toppings · one portion each'));
   const boxes = new Map();
   for (const topping of menu.toppings) {
     const box = el('input', undefined, { type: 'checkbox' });
     box.checked = cup.toppingIds.includes(topping.id) && topping.available;
     box.disabled = !topping.available;
     boxes.set(topping.id, box);
-    toppings.append(
-      label(
+    const choice = label(
         topping.name +
           ' · ' +
           (topping.available ? money(topping.price) : 'Sold out'),
         box,
-      ),
     );
+    choice.className = 'option';
+    toppings.append(choice);
   }
   panel.append(toppings);
-  main.append(
-    panel,
-    action('Cancel', showMenu),
-    action(
+  const dock = el('div', undefined, { class: 'dock' });
+  const saveCup = action(
       index === undefined ? 'Add to order' : 'Save cup',
       () => {
         const edited = {
           drinkId: drink.id,
-          size: fields.size.value,
-          sugar: fields.sugar.value,
-          ice: fields.ice.value,
+          size: fields.size.find((field) => field.checked).value,
+          sugar: fields.sugar.find((field) => field.checked).value,
+          ice: fields.ice.find((field) => field.checked).value,
           toppingIds: [...boxes]
             .filter(([, box]) => box.checked)
             .map(([id]) => id),
@@ -198,9 +234,19 @@ function editCup(drink, index) {
         else cups[index] = edited;
         showMenu();
       },
-      'primary sticky',
-    ),
-  );
+      'primary',
+    );
+  function updateCupPrice() {
+    const size = fields.size.find((field) => field.checked).value.toLowerCase();
+    const extras = menu.toppings.filter((topping) => boxes.get(topping.id).checked);
+    const total = drink[size] + extras.reduce((sum, topping) => sum + topping.price, 0);
+    const label = index === undefined ? 'Add to order' : 'Save cup';
+    saveCup.textContent = label + ' · ' + money(total);
+  }
+  updateCupPrice();
+  panel.addEventListener('change', updateCupPrice);
+  dock.append(saveCup);
+  main.append(panel, dock);
 }
 
 function itemisation(order) {
@@ -231,10 +277,9 @@ function itemisation(order) {
     item.append(el('strong', 'Cup total ' + money(line.total)));
     section.append(item);
   }
-  section.append(
-    el('p', 'Total payable at the counter', { class: 'total-label' }),
-    el('strong', money(order.total), { class: 'total' }),
-  );
+  const total = el('div', undefined, { class: 'row total' });
+  total.append(el('span', 'Total payable at the counter'), el('strong', money(order.total)));
+  section.append(total);
   return section;
 }
 
@@ -250,10 +295,12 @@ function showReview() {
   const submit = action(
     pending ? 'Retry submission' : 'Submit order',
     submitOrder,
-    'primary sticky',
+    'primary',
   );
   submit.disabled = !review.available;
-  main.append(submit);
+  const dock = el('div', undefined, { class: 'dock' });
+  dock.append(submit);
+  main.append(dock);
 }
 
 async function submitOrder() {
@@ -285,9 +332,15 @@ async function submitOrder() {
 }
 
 function showReceipt(receipt) {
-  heading('Order ' + receipt.number);
+  heading('Order submitted');
+  const ticket = el('div', undefined, { class: 'ticket' });
+  ticket.append(
+    el('span', 'Order number'),
+    el('strong', '#' + receipt.number, { class: 'number' }),
+    el('p', 'Show this number, pay and collect at the counter.'),
+  );
   main.append(
-    el('p', 'Show this order number at the counter to pay and collect.'),
+    ticket,
     itemisation(receipt),
     action(
       'Start a new order',
@@ -528,6 +581,21 @@ async function start() {
     showMenu();
   }
 }
+
+cartLink.addEventListener('click', async (event) => {
+  event.preventDefault();
+  if (!menu || pending || read(receiptKey)) return;
+  if (!cups.length) {
+    heading('Review your order');
+    main.append(el('p', 'Your cart is empty.'), action('Browse drinks', showMenu, 'primary'));
+    return;
+  }
+  try {
+    await getReview();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
 
 start().catch((error) => {
   status.textContent = error.message;
