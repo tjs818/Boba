@@ -33,7 +33,7 @@ test('serves the health contract and phone menu shell', async (testContext) => {
     assert.equal(toppings.length, 3);
     const staff = await fetch(base + '/api/staff/orders?status=submitted');
     assert.equal(staff.status, 401);
-    assert.match(await menu.text(), /<meta name="viewport"/);
+    assert.match(await menu.text(), /<meta\s+name="viewport"/);
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
   }
