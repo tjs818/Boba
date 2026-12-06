@@ -19,8 +19,16 @@ export function sessionDigest(request: Request) {
   return token ? digest(token) : '';
 }
 
-export async function verifyPassword(password: string, encoded = '') {
-  const match = /^([0-9a-f]{32}):([0-9a-f]{128})$/.exec(encoded);
+function parsePasswordHash(encoded = '') {
+  return /^([0-9a-f]{32}):([0-9a-f]{128})$/i.exec(encoded.trim());
+}
+
+export function isPasswordHash(encoded?: string) {
+  return parsePasswordHash(encoded) !== null;
+}
+
+export async function verifyPassword(password: string, encoded?: string) {
+  const match = parsePasswordHash(encoded);
   const salt = Buffer.from(match?.[1] ?? '0'.repeat(32), 'hex');
   const expected = Buffer.from(match?.[2] ?? '0'.repeat(128), 'hex');
   const actual = (await derive(password, salt, expected.length)) as Buffer;

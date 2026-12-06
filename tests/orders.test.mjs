@@ -10,7 +10,11 @@ function credential(role) {
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, 64);
   process.env['BOBA_' + role.toUpperCase() + '_HASH'] =
-    salt.toString('hex') + ':' + hash.toString('hex');
+    ' ' +
+    salt.toString('hex') +
+    ':' +
+    hash.toString('hex').toUpperCase() +
+    ' ';
   return { role, password };
 }
 
@@ -25,6 +29,8 @@ test('authorizes counter writes and preserves the original order across retries 
     );
   });
   const origin = 'http://127.0.0.1:' + server.address().port;
+  process.env.RAILWAY_ENVIRONMENT = 'production';
+  process.env.BOBA_ORIGIN = origin;
   const request = (
     path,
     { method = 'GET', body, cookie, key, source = origin } = {},

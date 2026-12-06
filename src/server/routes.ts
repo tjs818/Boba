@@ -4,6 +4,7 @@ import type { Express, Request, RequestHandler } from 'express';
 import type { Catalog, Database } from './db.ts';
 import {
   digest,
+  isPasswordHash,
   newSession,
   sessionDigest,
   verifyPassword,
@@ -335,7 +336,7 @@ export function mountApi(app: Express, db?: Database) {
     if (
       process.env.RAILWAY_ENVIRONMENT &&
       ![process.env.BOBA_STAFF_HASH, process.env.BOBA_OWNER_HASH].every(
-        (hash) => /^[0-9a-f]{32}:[0-9a-f]{128}$/.test(hash ?? ''),
+        isPasswordHash,
       )
     ) {
       response

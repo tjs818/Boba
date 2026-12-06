@@ -25,4 +25,12 @@ Run the command twice, once per role. It prompts with hidden input and copies on
 python3 -c 'import getpass, hashlib, secrets; p = getpass.getpass("Counter password: "); s = secrets.token_bytes(16); print(s.hex() + ":" + hashlib.scrypt(p.encode(), salt=s, n=16384, r=8, p=1, dklen=64).hex(), end="")' | pbcopy
 ```
 
+Before pasting, verify the clipboard format without printing its contents:
+
+```bash
+pbpaste | python3 -c 'import re, sys; print("Hash format OK" if re.fullmatch(r"[0-9a-fA-F]{32}:[0-9a-fA-F]{128}", sys.stdin.read().strip()) else "Clipboard does not contain a Boba hash")'
+```
+
+Sign in at the counter with the original password you entered into the generator. Paste the generated hash only into the matching Railway variable.
+
 Clear the clipboard with `pbcopy </dev/null` after pasting the hash.
