@@ -6,7 +6,9 @@ test('serves the health contract and phone menu shell', async () => {
   try {
     const { createApp } = await import('../src/server/app.ts');
     server = await new Promise((resolve, reject) => {
-      const listener = createApp().listen(0, '127.0.0.1', () => resolve(listener));
+      const listener = createApp().listen(0, '127.0.0.1', () =>
+        resolve(listener),
+      );
       listener.once('error', reject);
     });
     const base = 'http://127.0.0.1:' + server.address().port;

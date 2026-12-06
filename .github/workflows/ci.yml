@@ -1,4 +1,4 @@
-name: Scaffold check
+name: Boba CI
 on:
   push:
     branches: [main]
@@ -6,12 +6,31 @@ on:
 permissions:
   contents: read
 jobs:
-  smoke:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Verify scaffold contract
-        run: node --test tests/scaffold.test.mjs
+      - name: Generate initial lockfile
+        if: ${{ hashFiles('package-lock.json') == '' }}
+        run: npm install --package-lock-only --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        with:
+          name: package-lock
+          path: package-lock.json
+      - run: npm ci
+      - run: node --test tests/scaffold.test.mjs
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-failures
+          path: test-results/
