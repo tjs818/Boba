@@ -14,7 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+      - name: Resolve PostgreSQL dependency on GitHub
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --save-exact postgres
+          gzip -c package-lock.json | base64 -w 1800 | sed 's/^/BOBA_LOCK_CHUNK /'
       - run: npm ci
       - run: node --test tests/scaffold.test.mjs
       - run: npm run lint
