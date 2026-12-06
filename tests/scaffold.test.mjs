@@ -17,6 +17,17 @@ test('serves the health contract and phone menu shell', async () => {
     assert.deepEqual(await health.json(), { ok: true });
     const menu = await fetch(base);
     assert.equal(menu.status, 200);
+    assert.equal(menu.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(menu.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
+
+    const catalog = await fetch(base + '/api/menu');
+    assert.equal(catalog.status, 200);
+    const { drinks, toppings } = await catalog.json();
+    assert.equal(drinks.length, 5);
+    assert.equal(toppings.length, 3);
+
+    const staff = await fetch(base + '/api/staff/orders?status=submitted');
+    assert.equal(staff.status, 401);
     assert.match(await menu.text(), /<meta name="viewport"/);
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
