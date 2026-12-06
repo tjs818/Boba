@@ -9,12 +9,9 @@ function credential(role) {
   const password = randomBytes(32).toString('base64url');
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, 64);
+  const encoded = salt.toString('hex') + ':' + hash.toString('hex');
   process.env['BOBA_' + role.toUpperCase() + '_HASH'] =
-    ' ' +
-    salt.toString('hex') +
-    ':' +
-    hash.toString('hex').toUpperCase() +
-    ' ';
+    ' ' + encoded.toUpperCase() + ' ';
   return { role, password };
 }
 
