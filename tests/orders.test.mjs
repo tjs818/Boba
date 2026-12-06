@@ -223,6 +223,7 @@ test('limits failed sign-ins independently for each counter role', async () => {
     );
   });
   const origin = 'http://127.0.0.1:' + server.address().port;
+  process.env.RAILWAY_ENVIRONMENT = 'production';
   process.env.BOBA_ORIGIN = origin;
   const signIn = async (body) => {
     const response = await fetch(origin + '/api/session', {

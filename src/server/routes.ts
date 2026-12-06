@@ -232,37 +232,47 @@ export function mountApi(app: Express, db?: Database) {
     const edgeIp = process.env.RAILWAY_ENVIRONMENT
       ? request.get('x-real-ip')
       : undefined;
-    const bucket = digest(
-      edgeIp && isIP(edgeIp) ? edgeIp : (request.ip ?? 'unknown'),
-    );
-    const [limit] = await db<{ attempts: number }[]>`
-      insert into boba_login_limits values (${bucket}, 1, now() + interval '15 minutes')
-      on conflict (bucket) do update set
-        attempts = case when boba_login_limits.expires_at <= now() then 1
-          else least(boba_login_limits.attempts + 1, 6) end,
-        expires_at = case when boba_login_limits.expires_at <= now()
-          then excluded.expires_at else boba_login_limits.expires_at end
-      returning attempts
-    `;
-    if (limit.attempts > 5) {
+    const ip = edgeIp && isIP(edgeIp) ? edgeIp : (request.ip ?? 'unknown');
+    const bucket = digest(role + ':' + ip);
+    const hash =
+      role === 'owner'
+        ? process.env.BOBA_OWNER_HASH
+        : process.env.BOBA_STAFF_HASH;
+    const token = newSession();
+    const status = await db.begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(hashtextextended(${bucket}, 8804))`;
+      const [limit] = await tx<{ attempts: number }[]>`
+        select attempts from boba_login_limits
+        where bucket = ${bucket} and expires_at > now()
+      `;
+      if ((limit?.attempts ?? 0) >= 5) return 429;
+
+      if (!(await verifyPassword(password, hash))) {
+        await tx`
+          insert into boba_login_limits values (${bucket}, 1, now() + interval '15 minutes')
+          on conflict (bucket) do update set
+            attempts = case when boba_login_limits.expires_at <= now() then 1
+              else boba_login_limits.attempts + 1 end,
+            expires_at = case when boba_login_limits.expires_at <= now()
+              then excluded.expires_at else boba_login_limits.expires_at end
+        `;
+        return 401;
+      }
+
+      await tx`delete from boba_sessions where expires_at <= now() or digest = ${sessionDigest(request)}`;
+      await tx`insert into boba_sessions values (${digest(token)}, ${role}, now() + interval '8 hours')`;
+      return 200;
+    });
+    if (status === 429) {
       response
         .status(429)
         .json({ error: 'Too many attempts. Try again later.' });
       return;
     }
-    const hash =
-      role === 'owner'
-        ? process.env.BOBA_OWNER_HASH
-        : process.env.BOBA_STAFF_HASH;
-    if (!(await verifyPassword(password, hash))) {
+    if (status === 401) {
       response.status(401).json({ error: 'Sign-in failed.' });
       return;
     }
-    const token = newSession();
-    await db.begin(async (tx) => {
-      await tx`delete from boba_sessions where expires_at <= now() or digest = ${sessionDigest(request)}`;
-      await tx`insert into boba_sessions values (${digest(token)}, ${role}, now() + interval '8 hours')`;
-    });
     response
       .cookie('__Host-boba', token, { ...cookie, maxAge: 8 * 60 * 60 * 1000 })
       .json({ role });
