@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+test('serves the health contract and phone menu shell', async () => {
+  let server;
+  try {
+    const { createApp } = await import('../src/server/app.ts');
+    server = await new Promise((resolve, reject) => {
+      const listener = createApp().listen(0, '127.0.0.1', () => resolve(listener));
+      listener.once('error', reject);
+    });
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const health = await fetch(base + '/healthz');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true });
+    const menu = await fetch(base);
+    assert.equal(menu.status, 200);
+    assert.match(await menu.text(), /<meta name="viewport"/);
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve));
+  }
+});
