@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Boba · Order at the stall</title>
+<style>
+:root{color-scheme:light;--ink:#2d211b;--muted:#645448;--paper:#fbf4e8;--white:#fffcf5;--green:#263d30;--line:#d7c7b7;--accent:#e8b37d;--error:#872c25}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}header{background:var(--green);color:var(--white)}.bar,main,footer{max-width:72rem;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}.brand{color:inherit;font:700 2rem Georgia,serif;text-decoration:none}.bar a:not(.brand){color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:.4rem}.hero{padding:clamp(2rem,6vw,5rem) 0 1.75rem}h1,h2{font-family:Georgia,serif;line-height:1.08}h1{font-size:clamp(2.7rem,7vw,5.5rem);margin:.2em 0}h2{font-size:1.55rem;margin:.25em 0}h3,p{margin:.4em 0}.meta{color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:750;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.card{padding:1rem;border:1px solid var(--line);background:var(--white);border-radius:1.1rem;margin-block:.75rem}.grid .card{margin:0;padding:0;overflow:hidden}.card-body{padding:1rem}.drink-art{height:12rem;background:radial-gradient(ellipse at 50% 75%,#fff7e4,transparent 62%),var(--back);display:grid;place-items:center}.cup{position:relative;width:5.7rem;height:7.5rem;border-radius:.4rem .4rem 1.15rem 1.15rem;border:3px solid #fff9;transform:rotate(-7deg);background:radial-gradient(circle at 17% 92%,#392422 5%,transparent 6%),radial-gradient(circle at 35% 85%,#392422 5%,transparent 6%),radial-gradient(circle at 73% 92%,#392422 6%,transparent 7%),linear-gradient(145deg,#fff7,transparent 45%),var(--tea);box-shadow:7px 15px 20px #38211f35}.cup::before{content:"";position:absolute;inset:-.4rem -.35rem auto;height:.6rem;border-radius:2rem;background:#fff9}.cup::after{content:"";position:absolute;bottom:100%;left:57%;height:2.1rem;width:.47rem;background:var(--green);transform:rotate(8deg);z-index:-1}.photo{width:100%;height:12rem;object-fit:cover;display:block}.narrow{max-width:43rem;margin:auto}.actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.65rem 0}button,input,select{font:inherit}button,.action{min-height:44px;padding:.55rem .9rem;border:1px solid var(--green);border-radius:.65rem;background:var(--green);color:white;cursor:pointer;font-weight:650}button.secondary{background:var(--white);color:var(--green)}button:active{opacity:.8}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #a04b29;outline-offset:3px}fieldset{min-width:0;border:1px solid var(--line);border-radius:.75rem;padding:.75rem;margin:1rem 0}legend{font-weight:750}label.option{display:inline-flex;min-height:44px;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:.6rem;margin:.2rem;padding:.4rem .65rem}label.option:has(input:checked){border-color:var(--green);background:#e5ebdf}label.field{display:grid;gap:.25rem;margin:.7rem 0}input:not([type=radio],[type=checkbox]){width:100%;min-height:44px;border:1px solid #8a7869;border-radius:.5rem;padding:.45rem;color:inherit;background:white}input[type=radio],input[type=checkbox]{accent-color:var(--green);width:1.05rem;height:1.05rem}.notice{background:#fce6cf;border-left:4px solid var(--error);padding:.75rem;color:var(--error)}.total{border-top:1px solid var(--line);padding-top:.65rem;font-weight:750}.ticket{background:var(--green);color:white;border-radius:1rem;padding:1.5rem;text-align:center;margin-block:1rem}.number{display:block;font:700 clamp(3rem,12vw,6rem)/1.1 Georgia,serif}.dock{position:sticky;bottom:0;background:var(--paper);padding:.65rem 0 max(.65rem,env(safe-area-inset-bottom));border-top:1px solid var(--line)}.dock button{width:100%}footer{border-top:1px solid var(--line);color:var(--muted)}.demo{background:var(--accent);color:var(--ink);padding:.45rem 1rem;text-align:center;font-size:.875rem}html{scroll-padding-bottom:5rem}.lines{padding-left:1.3rem}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;color:white;background:var(--green);z-index:1}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header><nav class="bar" aria-label="Main"><a class="brand" href="#menu">Boba.</a><div><a href="#menu">Menu</a><a href="#review" id="cart-link">Cart (0)</a><a href="#counter">Counter</a></div></nav></header><div class="demo">Interactive prototype · orders and access are simulated</div><main id="main" tabindex="-1"></main><div role="status" id="status" class="visually-hidden"></div><footer>Boba · Pay and collect at the counter</footer>
+<script>
+const drinks=[
+ ['Classic Milk Tea',990,'Silky black tea and milk.','#c08753','#edd2a7'],
+ ['Brown Sugar Milk Tea',990,'Caramel notes and creamy milk tea.','#9f6340','#e9b982'],
+ ['Roasted Oolong Milk Tea',990,'Toasty oolong with a mellow finish.','#ad7950','#dfccab'],
+ ['Chocolate Milk',1190,'Rich cocoa and creamy milk.','#71453e','#e6bdaf'],
+ ['Matcha Milk',1340,'Earthy matcha and smooth milk.','#76874e','#dce5c2']
+].map(([name,regular,description,tea,back])=>({name,regular,large:regular+200,description,tea,back,sold:false,photo:''}));
+const toppings=['Brown sugar pearls','Grass jelly','Coffee jelly'].map(name=>({name,price:150,sold:false}));
+const model={drinks,toppings,cart:[],orders:[],next:101};
+const main=document.querySelector('main');
+let role='',notice='',pending=false;
+const money=n=>'RM'+(n/100).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const report=s=>document.querySelector('#status').textContent=s;
+const go=s=>{if(location.hash==='#'+s) render(true);else location.hash=s};
+const btn=(label,action,cls='secondary',disabled=false)=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+const sum=lines=>lines.reduce((a,l)=>a+l.total,0);
+function snapshot(c){
+ const d=drinks[c.drink], extras=c.extras.map(i=>({...toppings[i],index:i}));
+ const base=d[c.size.toLowerCase()];
+ return {...c,name:d.name,base,extras,sold:d.sold,total:base+extras.reduce((a,t)=>a+t.price,0)};
+}
+function art(d){
+ return d.photo?'<img class="photo" src="'+esc(d.photo)+'" alt="'+esc(d.name)+'" loading="lazy">':'<div class="drink-art" aria-hidden="true" style="--tea:'+d.tea+';--back:'+d.back+'"><span class="cup"></span></div>';
+}
+function heading(title,sub=''){return '<h1>'+title+'</h1>'+(sub?'<p class="meta">'+sub+'</p>':'')}
+function menu(){
+ return '<section class="hero"><div class="eyebrow">Bubble tea · Counter pickup</div>'+heading('Find your cup.','Pick a drink, make it yours, then pay when you collect.')+'</section><section aria-label="Drinks" class="grid">'+drinks.map((d,i)=>'<article class="card">'+art(d)+'<div class="card-body"><h2>'+esc(d.name)+'</h2><p class="meta">'+d.description+'</p><p>Regular '+money(d.regular)+' · Large '+money(d.large)+'</p><div class="actions">'+btn(d.sold?'Sold out':'Customise', 'cup/'+i,'primary',d.sold)+'</div></div></article>').join('')+'</section>';
+}
+const sugar=['No added sugar','Less sugar','Regular sugar'],ice=['No ice','Less ice','Regular ice'];
+function options(name,title,choices,selected){
+ return '<fieldset><legend>'+title+'</legend>'+choices.map(([val,label,disabled])=>'<label class="option"><input type="'+(name==='extras'?'checkbox':'radio')+'" name="'+name+'" value="'+val+'" '+(selected.includes(val)&&!disabled?'checked ':'')+(disabled?'disabled':'')+'> '+label+'</label>').join('')+'</fieldset>';
+}
+function cup(id,index){
+ const d=drinks[id],old=model.cart[index],c=old||{size:'Regular',sugar:sugar[2],ice:ice[2],extras:[]};
+ return '<div class="narrow">'+btn(old?'Back to cart':'Back to menu',old?'review':'menu')+heading(esc(d.name),d.description)+art(d)+(d.sold?'<p class="notice">This drink is sold out.</p>':'')+'<form data-form="cup" data-id="'+id+'" data-index="'+(old?index:'')+'">'+options('size','Size',[['Regular','Regular · '+money(d.regular)],['Large','Large · '+money(d.large)]],[c.size])+options('sugar','Sugar in the drink base',sugar.map(v=>[v,v]),[c.sugar])+options('ice','Ice',ice.map(v=>[v,v]),[c.ice])+options('extras','Toppings · one portion each',toppings.map((t,i)=>[String(i),esc(t.name)+' · '+money(t.price)+(t.sold?' · Sold out':''),t.sold]),c.extras.map(String))+'<div class="dock"><button '+(d.sold?'disabled':'')+'><span>'+(old?'Save cup':'Add cup')+'</span> · <output id="quote">'+money(d[c.size.toLowerCase()])+'</output></button></div></form></div>';
+}
+function breakdown(lines,editable=false){
+ return lines.map((l,i)=>'<article class="card"><div class="row"><h2>1 × '+esc(l.name)+'</h2><strong>'+money(l.total)+'</strong></div><p>'+l.size+' · '+l.sugar+' · '+l.ice+'</p><ul class="lines"><li>'+l.size+' base · '+money(l.base)+'</li>'+l.extras.map(t=>'<li>'+esc(t.name)+' · '+money(t.price)+(t.sold?' · Sold out':'')+'</li>').join('')+'</ul>'+(l.sold?'<p class="notice">This drink is sold out. Remove it to continue.</p>':'')+(editable?'<div class="actions">'+btn('Edit cup','edit/'+i,'secondary',l.sold)+btn('Remove cup','remove/'+i)+'</div>':'')+'</article>').join('')+'<div class="row total"><span>Total payable at the counter</span><strong>'+money(sum(lines))+'</strong></div>';
+}
+function review(){
+ const lines=model.cart.map(snapshot), blocked=lines.some(l=>l.sold||l.extras.some(t=>t.sold));
+ return '<div class="narrow">'+btn('Back to menu','menu')+heading('Review your order')+(notice?'<p class="notice" role="alert">'+esc(notice)+'</p>':'')+(lines.length?breakdown(lines,true)+(blocked?'<p class="notice">Edit or remove any cup with a sold-out selection.</p>':'')+'<div class="dock">'+btn(pending?'Submitting…':'Submit order','submit','primary',blocked||pending)+'</div>':'<p>Your cart is empty.</p>'+btn('Browse drinks','menu','primary'))+'</div>';
+}
+function confirmation(order){
+ return '<div class="narrow">'+heading('Order submitted')+'<div class="ticket"><span>Order number</span><strong class="number">#'+order.id+'</strong><p>Show this number, pay and collect at the counter.</p></div>'+breakdown(order.lines)+ '<div class="actions">'+btn('Back to menu','menu')+'</div></div>';
+}
+function counter(){
+ if(!role)return '<div class="narrow">'+heading('Counter access','Choose a demo role to preview the protected counter.')+'<div class="actions">'+btn('Enter as staff','staff','primary')+btn('Enter as owner','owner')+'</div></div>';
+ const active=model.orders.filter(o=>!o.collected);
+ return heading('Active orders','Submitted orders appear here as soon as they are saved.')+panelNav()+'<form data-form="lookup"><label class="field">Find order by number<input name="number" inputmode="numeric" pattern="[0-9]+" required placeholder="101"></label><button>Find order</button><p id="lookup-error" role="alert"></p></form><section aria-label="Active orders">'+(active.length?active.map(o=>'<article class="card row"><div><h2>#'+o.id+'</h2><p class="meta">'+o.time+' · Submitted · '+o.lines.length+' cup(s)</p></div><strong>'+money(sum(o.lines))+'</strong>'+btn('Open order #'+o.id,'order/'+o.id)+'</article>').join(''):'<p>No active orders.</p>')+'</section>';
+}
+function panelNav(){return '<nav class="actions" aria-label="Counter">'+btn('Active orders','counter')+(role==='owner'?btn('Manage menu','manage'):'')+btn('Exit counter','exit')+'</nav>'}
+function orderDetail(o){
+ return '<div class="narrow">'+btn('Back to active orders','counter')+heading('Order #'+o.id,o.time+' · '+(o.collected?'Collected':'Submitted'))+breakdown(o.lines)+(o.collected?'':'<form data-form="collect" data-id="'+o.id+'"><fieldset><legend>Complete collection</legend><label class="option"><input type="checkbox" name="paid" '+(o.paid?'checked':'')+'> Payment received</label><label class="option"><input type="checkbox" name="handed" '+(o.handed?'checked':'')+'> Drinks handed over</label></fieldset><button '+(o.paid&&o.handed?'':'disabled')+'>Mark collected</button></form>')+'</div>';
+}
+const field=(label,name,value,type='text')=>'<label class="field">'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'min="0" max="9999" step="0.01" required':type==='url'?'pattern="https://.*"':'required maxlength="70"')+'></label>';
+function manage(){
+ return heading('Manage menu','Saved changes apply to future orders.')+panelNav()+'<h2>Drinks</h2><div class="grid">'+drinks.map((d,i)=>'<article class="card"><div class="card-body"><h3>'+esc(d.name)+'</h3><form data-form="drink" data-id="'+i+'">'+field('Drink name','name',d.name)+field('Photo URL (HTTPS)','photo',d.photo,'url')+field('Regular price (RM)','regular',(d.regular/100).toFixed(2),'number')+field('Large price (RM)','large',(d.large/100).toFixed(2),'number')+'<label class="option"><input type="checkbox" name="sold" '+(d.sold?'checked':'')+'> Sold out</label><div class="actions"><button>Save drink</button><span role="status"></span></div></form></div></article>').join('')+'</div><h2>Shared toppings</h2><div class="grid">'+toppings.map((t,i)=>'<article class="card"><div class="card-body"><h3>'+esc(t.name)+'</h3><form data-form="topping" data-id="'+i+'">'+field('Price per portion (RM)','price',(t.price/100).toFixed(2),'number')+'<label class="option"><input type="checkbox" name="sold" '+(t.sold?'checked':'')+'> Sold out</label><div class="actions"><button>Save topping</button><span role="status"></span></div></form></div></article>').join('')+'</div>';
+}
+function render(focus=false){
+ const [page,id]=(location.hash.slice(1)||'menu').split('/'), order=model.orders.find(o=>String(o.id)===id);
+ const editing=page==='edit'&&model.cart[id], selected=page==='cup'&&drinks[id];
+ main.innerHTML=selected?cup(Number(id)):editing?cup(editing.drink,Number(id)):page==='review'?review():page==='confirmation'&&order?confirmation(order):page==='counter'?counter():page==='order'?role&&order?orderDetail(order):counter():page==='manage'?role==='owner'?manage():counter():menu();
+ document.querySelector('#cart-link').textContent='Cart ('+model.cart.length+')';
+ const form=main.querySelector('[data-form=cup]');if(form) quote(form);
+ if(focus){window.scrollTo(0,0);main.focus()}
+}
+function readCup(form){
+ const f=new FormData(form);
+ return {drink:Number(form.dataset.id),size:f.get('size'),sugar:f.get('sugar'),ice:f.get('ice'),extras:f.getAll('extras').map(Number)};
+}
+function quote(form){form.querySelector('output').value=money(snapshot(readCup(form)).total)}
+function signature(l){return JSON.stringify([l.base,l.sold,l.extras.map(t=>[t.price,t.sold])])}
+main.addEventListener('change',e=>{
+ const form=e.target.form;if(!form)return;
+ if(form.dataset.form==='cup')quote(form);
+ if(form.dataset.form==='collect'){
+  const o=model.orders.find(o=>o.id===Number(form.dataset.id));
+  o.paid=form.elements.paid.checked;o.handed=form.elements.handed.checked;
+  form.querySelector('button').disabled=!(o.paid&&o.handed);
+ }
+});
+main.addEventListener('click',e=>{
+ const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
+ if(action==='staff'||action==='owner'){role=action;go('counter');return}
+ if(action==='exit'){role='';go('menu');return}
+ if(action.startsWith('remove/')){model.cart.splice(Number(action.split('/')[1]),1);notice='';render(true);return}
+ if(action==='submit'){
+  if(pending||!model.cart.length)return;
+  const lines=model.cart.map(snapshot);
+  if(lines.some((l,i)=>signature(l)!==model.cart[i].signature)){
+   model.cart.forEach((c,i)=>c.signature=signature(lines[i]));
+   notice='Prices or availability changed. Review the updated order before submitting again.';render(true);return;
+  }
+  if(lines.some(l=>l.sold||l.extras.some(t=>t.sold)))return;
+  pending=true;render();
+  setTimeout(()=>{
+   const order={id:model.next++,time:new Intl.DateTimeFormat('en-MY',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date()),lines,collected:false,paid:false,handed:false};
+   model.orders.push(order);model.cart=[];pending=false;notice='';go('confirmation/'+order.id);
+  },300);return;
+ }
+ go(action);
+});
+main.addEventListener('submit',e=>{
+ e.preventDefault();const form=e.target,{form:type,id,index}=form.dataset,f=new FormData(form);
+ if(type==='cup'){
+  const c=readCup(form);if(drinks[c.drink].sold)return;
+  c.signature=signature(snapshot(c));
+  if(index==='')model.cart.push(c);else model.cart[Number(index)]=c;
+  notice='';report('Cup saved');go(index===''?'menu':'review');
+ }
+ if(type==='lookup'&&role){
+  const order=model.orders.find(o=>o.id===Number(f.get('number')));
+  if(order)go('order/'+order.id);else form.querySelector('#lookup-error').textContent='No order found with that number.';
+ }
+ if(type==='collect'&&role){
+  const order=model.orders.find(o=>o.id===Number(id));
+  if(order?.paid&&order.handed){order.collected=true;report('Order collected');go('counter')}
+ }
+ if(role==='owner'&&(type==='drink'||type==='topping')){
+  const sen=k=>Math.round(Number(f.get(k))*100);
+  if(type==='drink')Object.assign(drinks[id],{name:f.get('name').trim()||drinks[id].name,photo:f.get('photo').trim(),regular:sen('regular'),large:sen('large'),sold:f.has('sold')});
+  else Object.assign(toppings[id],{price:sen('price'),sold:f.has('sold')});
+  form.querySelector('[role=status]').textContent='Saved';
+ }
+});
+window.addEventListener('hashchange',()=>render(true));render();
+</script></body></html>
