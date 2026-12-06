@@ -14,10 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Resolve updated lockfile
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          gzip -c package-lock.json | base64 -w 1800 | sed 's/^/BOBA_LOCK_CHUNK /'
+          cache: npm
       - run: npm ci
       - run: node --test tests/scaffold.test.mjs
       - run: npm run lint
