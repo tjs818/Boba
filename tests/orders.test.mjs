@@ -9,7 +9,8 @@ function credential(role) {
   const password = randomBytes(32).toString('base64url');
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, 64);
-  process.env['BOBA_' + role.toUpperCase() + '_HASH'] = salt.toString('hex') + ':' + hash.toString('hex');
+  process.env['BOBA_' + role.toUpperCase() + '_HASH'] =
+    salt.toString('hex') + ':' + hash.toString('hex');
   return { role, password };
 }
 
@@ -19,15 +20,24 @@ test('authorizes counter writes and preserves the original order across retries 
   const db = connectDatabase(process.env.DATABASE_URL);
   await migrate(db);
   const server = await new Promise((resolve) => {
-    const listener = createApp(db).listen(0, '127.0.0.1', () => resolve(listener));
+    const listener = createApp(db).listen(0, '127.0.0.1', () =>
+      resolve(listener),
+    );
   });
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const request = (path, { method = 'GET', body, cookie, key, source = origin } = {}) => {
+  const request = (
+    path,
+    { method = 'GET', body, cookie, key, source = origin } = {},
+  ) => {
     const headers = { Origin: source };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (cookie) headers.Cookie = cookie;
     if (key) headers['Idempotency-Key'] = key;
-    return fetch(origin + '/api/' + path, { method, headers, body: JSON.stringify(body) });
+    return fetch(origin + '/api/' + path, {
+      method,
+      headers,
+      body: JSON.stringify(body),
+    });
   };
   const signIn = async (body) => {
     const response = await request('session', { method: 'POST', body });
@@ -39,32 +49,75 @@ test('authorizes counter writes and preserves the original order across retries 
     return cookie.split(';')[0];
   };
   const cups = [
-    { drinkId: 'classic', size: 'Large', sugar: 'Less sugar', ice: 'Less ice', toppingIds: ['pearls', 'coffee'] },
-    { drinkId: 'brown-sugar', size: 'Regular', sugar: 'Regular sugar', ice: 'Regular ice', toppingIds: [] },
+    {
+      drinkId: 'classic',
+      size: 'Large',
+      sugar: 'Less sugar',
+      ice: 'Less ice',
+      toppingIds: ['pearls', 'coffee'],
+    },
+    {
+      drinkId: 'brown-sugar',
+      size: 'Regular',
+      sugar: 'Regular sugar',
+      ice: 'Regular ice',
+      toppingIds: [],
+    },
   ];
   try {
     const staffCookie = await signIn(staff);
     const ownerCookie = await signIn(owner);
     const catalog = await (await request('menu')).json();
     const original = catalog.drinks.find((drink) => drink.id === 'classic');
-    const edit = async (changes) => request('owner/drinks/classic', {
-      method: 'PATCH', cookie: ownerCookie, body: { ...original, ...changes },
-    });
-    assert.equal((await request('owner/drinks/classic', {
-      method: 'PATCH', cookie: staffCookie, body: original,
-    })).status, 403);
-    assert.equal((await request('owner/drinks/classic', {
-      method: 'PATCH', body: original,
-    })).status, 401);
-    assert.equal((await request('quotes', {
-      method: 'POST', body: { cups }, source: 'https://other.invalid',
-    })).status, 403);
-    const review = await (await request('quotes', { method: 'POST', body: { cups } })).json();
-    assert.deepEqual(review.lines.map((item) => item.total), [1490, 990]);
+    const edit = async (changes) =>
+      request('owner/drinks/classic', {
+        method: 'PATCH',
+        cookie: ownerCookie,
+        body: { ...original, ...changes },
+      });
+    assert.equal(
+      (
+        await request('owner/drinks/classic', {
+          method: 'PATCH',
+          cookie: staffCookie,
+          body: original,
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await request('owner/drinks/classic', {
+          method: 'PATCH',
+          body: original,
+        })
+      ).status,
+      401,
+    );
+    assert.equal(
+      (
+        await request('quotes', {
+          method: 'POST',
+          body: { cups },
+          source: 'https://other.invalid',
+        })
+      ).status,
+      403,
+    );
+    const review = await (
+      await request('quotes', { method: 'POST', body: { cups } })
+    ).json();
+    assert.deepEqual(
+      review.lines.map((item) => item.total),
+      [1490, 990],
+    );
     assert.equal(review.total, 2480);
-    const submit = (token, key, selections = cups) => request('orders', {
-      method: 'POST', key, body: { token, cups: selections },
-    });
+    const submit = (token, key, selections = cups) =>
+      request('orders', {
+        method: 'POST',
+        key,
+        body: { token, cups: selections },
+      });
 
     try {
       assert.equal((await edit({ large: 1290 })).status, 200);
@@ -77,35 +130,77 @@ test('authorizes counter writes and preserves the original order across retries 
       assert.equal((await soldOut.json()).quote.lines[0].available, false);
       assert.equal((await edit({})).status, 200);
       const key = randomUUID();
-      const attempts = await Promise.all([submit(review.token, key), submit(review.token, key)]);
-      assert.deepEqual(attempts.map((response) => response.status).sort(), [200, 201]);
-      const [saved, duplicate] = await Promise.all(attempts.map((response) => response.json()));
+      const attempts = await Promise.all([
+        submit(review.token, key),
+        submit(review.token, key),
+      ]);
+      assert.deepEqual(
+        attempts.map((response) => response.status).sort(),
+        [200, 201],
+      );
+      const [saved, duplicate] = await Promise.all(
+        attempts.map((response) => response.json()),
+      );
       assert.deepEqual(duplicate, saved);
-      assert.equal((await submit(review.token, key, cups.slice(1))).status, 409);
+      assert.equal(
+        (await submit(review.token, key, cups.slice(1))).status,
+        409,
+      );
 
       assert.equal((await edit({ name: 'New name', large: 1390 })).status, 200);
       await migrate(db);
       const changed = await (await request('menu')).json();
-      assert.equal(changed.drinks.find((drink) => drink.id === 'classic').name, 'New name');
+      assert.equal(
+        changed.drinks.find((drink) => drink.id === 'classic').name,
+        'New name',
+      );
       assert.deepEqual(await (await submit(review.token, key)).json(), saved);
-      const queue = await (await request('staff/orders', { cookie: staffCookie })).json();
-      assert.equal(queue.filter((order) => order.number === saved.number).length, 1);
+      const queue = await (
+        await request('staff/orders', { cookie: staffCookie })
+      ).json();
+      assert.equal(
+        queue.filter((order) => order.number === saved.number).length,
+        1,
+      );
       const path = 'staff/orders/' + saved.number;
-      assert.deepEqual(await (await request(path, { cookie: staffCookie })).json(), saved);
-      const collect = (handedOff) => request(path + '/collect', {
-        method: 'POST', cookie: staffCookie, body: { paymentReceived: true, handedOff },
-      });
+      assert.deepEqual(
+        await (await request(path, { cookie: staffCookie })).json(),
+        saved,
+      );
+      const collect = (handedOff) =>
+        request(path + '/collect', {
+          method: 'POST',
+          cookie: staffCookie,
+          body: { paymentReceived: true, handedOff },
+        });
       assert.equal((await collect(false)).status, 422);
       const collected = await Promise.all([collect(true), collect(true)]);
       assert.ok(collected.every((response) => response.ok));
-      const [first, second] = await Promise.all(collected.map((response) => response.json()));
+      const [first, second] = await Promise.all(
+        collected.map((response) => response.json()),
+      );
       assert.ok(first.collectedAt);
       assert.deepEqual(first, second);
-      const remaining = await (await request('staff/orders', { cookie: staffCookie })).json();
-      assert.equal(remaining.some((order) => order.number === saved.number), false);
-      assert.deepEqual(await (await request(path, { cookie: staffCookie })).json(), first);
-      assert.equal((await request('session', { method: 'DELETE', cookie: staffCookie })).status, 204);
-      assert.equal((await request('staff/orders', { cookie: staffCookie })).status, 401);
+      const remaining = await (
+        await request('staff/orders', { cookie: staffCookie })
+      ).json();
+      assert.equal(
+        remaining.some((order) => order.number === saved.number),
+        false,
+      );
+      assert.deepEqual(
+        await (await request(path, { cookie: staffCookie })).json(),
+        first,
+      );
+      assert.equal(
+        (await request('session', { method: 'DELETE', cookie: staffCookie }))
+          .status,
+        204,
+      );
+      assert.equal(
+        (await request('staff/orders', { cookie: staffCookie })).status,
+        401,
+      );
     } finally {
       await edit({});
     }

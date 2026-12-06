@@ -177,11 +177,9 @@ export function mountApi(app: Express, db?: Database) {
     async (request, response, next) => {
       const role = await roleFor(request);
       if (!role || (ownerOnly && role !== 'owner')) {
-        response
-          .status(role ? 403 : 401)
-          .json({
-            error: role ? 'Owner access required.' : 'Sign in required.',
-          });
+        response.status(role ? 403 : 401).json({
+          error: role ? 'Owner access required.' : 'Sign in required.',
+        });
         return;
       }
       next();
@@ -230,8 +228,12 @@ export function mountApi(app: Express, db?: Database) {
         .json({ error: 'Choose a role and enter its password.' });
       return;
     }
-    const edgeIp = process.env.RAILWAY_ENVIRONMENT ? request.get('x-real-ip') : undefined;
-    const bucket = digest(edgeIp && isIP(edgeIp) ? edgeIp : (request.ip ?? 'unknown'));
+    const edgeIp = process.env.RAILWAY_ENVIRONMENT
+      ? request.get('x-real-ip')
+      : undefined;
+    const bucket = digest(
+      edgeIp && isIP(edgeIp) ? edgeIp : (request.ip ?? 'unknown'),
+    );
     const [limit] = await db<{ attempts: number }[]>`
       insert into boba_login_limits values (${bucket}, 1, now() + interval '15 minutes')
       on conflict (bucket) do update set
@@ -330,11 +332,15 @@ export function mountApi(app: Express, db?: Database) {
   });
 
   app.post('/api/orders', async (request, response) => {
-    if (process.env.RAILWAY_ENVIRONMENT &&
-        ![process.env.BOBA_STAFF_HASH, process.env.BOBA_OWNER_HASH].every(
-          (hash) => /^[0-9a-f]{32}:[0-9a-f]{128}$/.test(hash ?? ''),
-        )) {
-      response.status(503).json({ error: 'Ordering is paused. Please order at the counter.' });
+    if (
+      process.env.RAILWAY_ENVIRONMENT &&
+      ![process.env.BOBA_STAFF_HASH, process.env.BOBA_OWNER_HASH].every(
+        (hash) => /^[0-9a-f]{32}:[0-9a-f]{128}$/.test(hash ?? ''),
+      )
+    ) {
+      response
+        .status(503)
+        .json({ error: 'Ordering is paused. Please order at the counter.' });
       return;
     }
     const { cups: input, token } = object(request.body);

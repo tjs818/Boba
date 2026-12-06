@@ -41,14 +41,12 @@ export function createApp(db?: Database) {
       error.status === 400 || error.status === 413 ? error.status : 503;
     if (status === 503)
       console.error('Boba request failed: %s', request.method);
-    response
-      .status(status)
-      .json({
-        error:
-          status === 503
-            ? 'Service temporarily unavailable.'
-            : 'Invalid request body.',
-      });
+    response.status(status).json({
+      error:
+        status === 503
+          ? 'Service temporarily unavailable.'
+          : 'Invalid request body.',
+    });
   };
   app.use(handleError);
   return app;

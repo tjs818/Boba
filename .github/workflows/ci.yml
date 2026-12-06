@@ -25,25 +25,23 @@ jobs:
       DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - run: npm run migrate
-      - name: Format edited files for diagnostic output
-        run: |
-          npx prettier --write src tests
-          git diff -- src tests
       - run: node --test tests/scaffold.test.mjs tests/orders.test.mjs
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - name: Check formatting
+      - run: npm run format:check
+      - name: Reject tracked credential files
         run: |
-          if ! npm run format:check; then
-            npx prettier --write src tests
-            git diff -- src tests
+          if [[ -n "$(git ls-files -- ':(glob)**/.env' ':(glob)**/.env.*' ':(glob)**/.envrc' ':(glob)**/.npmrc' ':(glob)**/.netrc' ':(glob)**/*.key' ':(glob)**/*.pem' ':(glob)**/*.p12' ':(glob)**/*.pfx')" ]]; then
+            echo 'Credential file paths must stay out of Git.'
             exit 1
           fi
       - run: npx playwright install --with-deps chromium

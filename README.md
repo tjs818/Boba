@@ -16,3 +16,13 @@ Boba accepts bubble tea orders from a phone. Payment and collection take place a
 4. Open the customer menu and counter on separate devices. Confirm a trial order, verify the itemisation and total on both devices, then mark it collected after payment and handoff. Capture screenshots and record the deployed commit and Actions run. Compare QR and walk-up payment times during the trial.
 
 Use the owner role to edit the catalog and the staff role for normal fulfilment. Session cookies expire after eight hours. To revoke active sessions after credential rotation, clear the session table using the private database administration path.
+
+### Create a Railway password hash on macOS
+
+Run the command twice, once per role. It prompts with hidden input and copies only the salted hash to the clipboard. Paste it directly into that role's sealed Railway variable and then clear the clipboard.
+
+```bash
+python3 -c 'import getpass, hashlib, secrets; p = getpass.getpass("Counter password: "); s = secrets.token_bytes(16); print(s.hex() + ":" + hashlib.scrypt(p.encode(), salt=s, n=16384, r=8, p=1, dklen=64).hex(), end="")' | pbcopy
+```
+
+Clear the clipboard with `pbcopy </dev/null` after pasting the hash.
