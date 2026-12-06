@@ -8,19 +8,12 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Generate initial lockfile
-        if: ${{ hashFiles('package-lock.json') == '' }}
-        run: npm install --package-lock-only --ignore-scripts
-      - uses: actions/upload-artifact@v4
-        if: ${{ hashFiles('package-lock.json') != '' }}
-        with:
-          name: package-lock
-          path: package-lock.json
       - run: npm ci
       - run: node --test tests/scaffold.test.mjs
       - run: npm run format:check

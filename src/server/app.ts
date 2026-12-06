@@ -7,6 +7,8 @@ export function createApp() {
   app.get('/healthz', (_request, response) => {
     response.json({ ok: true });
   });
-  app.use(express.static(fileURLToPath(new URL('../client/', import.meta.url))));
+  app.use(
+    express.static(fileURLToPath(new URL('../client/', import.meta.url))),
+  );
   return app;
 }
