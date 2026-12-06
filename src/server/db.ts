@@ -10,8 +10,18 @@ export const catalogSeed = {
   version: 1,
   drinks: [
     { id: 'classic', name: 'Classic Milk Tea', regular: 990, large: 1190 },
-    { id: 'brown-sugar', name: 'Brown Sugar Milk Tea', regular: 990, large: 1190 },
-    { id: 'oolong', name: 'Roasted Oolong Milk Tea', regular: 990, large: 1190 },
+    {
+      id: 'brown-sugar',
+      name: 'Brown Sugar Milk Tea',
+      regular: 990,
+      large: 1190,
+    },
+    {
+      id: 'oolong',
+      name: 'Roasted Oolong Milk Tea',
+      regular: 990,
+      large: 1190,
+    },
     { id: 'chocolate', name: 'Chocolate Milk', regular: 1190, large: 1390 },
     { id: 'matcha', name: 'Matcha Milk', regular: 1340, large: 1540 },
   ].map((drink) => ({ ...drink, available: true, photo: '' })),

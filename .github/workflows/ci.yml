@@ -35,7 +35,7 @@ jobs:
         run: |
           npx prettier --write src tests
           git diff -- src tests
-      - run: node --test tests/scaffold.test.mjs
+      - run: node --test tests/scaffold.test.mjs tests/orders.test.mjs
       - run: npm run lint
       - run: npm run build
       - run: npm test
